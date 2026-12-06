@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking.com — Pay for your stay</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  body { background:#f5f6f8; color:#333; }
+  header { background:#0057D2; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+  .logo { color:#fff; font-weight:800; font-size:24px; letter-spacing:-0.5px; cursor:pointer; }
+  .header-right a { color:#fff; text-decoration:none; font-size:14px; }
+  .container { max-width:1080px; margin:0 auto; padding:24px; display:grid; grid-template-columns:1fr 380px; gap:24px; }
+  /* Room card */
+  .room { background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+  .room .img { height:220px; background:linear-gradient(135deg,#5b8def,#0057D2); display:flex; align-items:center; justify-content:center; font-size:72px; color:#fff; }
+  .room .body { padding:20px; }
+  .room h1 { font-size:22px; color:#003087; }
+  .stars { color:#f5a623; font-size:16px; margin:6px 0; }
+  .room .loc { color:#757575; font-size:14px; }
+  .amenities { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .amenities span { background:#e8f0fe; color:#0057D2; font-size:12px; padding:6px 12px; border-radius:20px; }
+  /* Payment panel */
+  .panel { background:#fff; border-radius:12px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.08); align-self:start; }
+  .panel h2 { font-size:18px; color:#003087; margin-bottom:14px; }
+  .price-row { display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-bottom:1px solid #eee; }
+  .total { display:flex; justify-content:space-between; font-weight:800; font-size:16px; padding:12px 0; color:#003087; }
+  .pay-title { font-size:15px; font-weight:700; margin:18px 0 10px; }
+  .card-box { border:1px solid #0057D2; border-radius:10px; padding:14px; margin-bottom:14px; }
+  .card-box label { display:block; font-size:12px; color:#757575; margin-bottom:4px; }
+  .card-box input { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:15px; margin-bottom:10px; outline:none; }
+  .card-box input:focus { border-color:#0057D2; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btn-pay { width:100%; background:#0057D2; color:#fff; border:none; padding:14px; font-size:16px; font-weight:700; border-radius:8px; cursor:pointer; }
+  .btn-pay:hover { background:#004ab5; }
+  .secure { text-align:center; font-size:12px; color:#757575; margin-top:10px; }
+  .success { display:none; background:#fff; border-radius:12px; padding:40px 24px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+  .success .tick { font-size:56px; }
+  .success h1 { color:#00a06a; font-size:24px; margin:14px 0 6px; }
+  .success p { color:#757575; margin-bottom:8px; }
+  .success .ref { font-weight:800; color:#003087; }
+  footer { background:#003087; color:#fff; text-align:center; padding:28px 24px; margin-top:48px; font-size:14px; }
+  @media(max-width:800px){ .container{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="location.href='index.html'">booking.com</div>
+  <div class="header-right"><a href="#">Sign in</a></div>
+</header>
+
+<div class="container">
+  <div class="room">
+    <div class="img">🏨</div>
+    <div class="body">
+      <h1>Grand Plaza Hotel</h1>
+      <div class="stars">★★★★☆ 4.5 · Wonderful (2,847 reviews)</div>
+      <div class="loc" id="loc">Paris, France</div>
+      <div class="amenities">
+        <span>Free WiFi</span><span>Breakfast included</span><span>Free cancellation</span><span>Air conditioning</span><span>24h reception</span>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel" id="payPanel">
+      <h2>Your reservation</h2>
+      <div id="dates"></div>
+      <div class="price-row"><span>1 room × 3 nights</span><span>$285.00</span></div>
+      <div class="price-row"><span>City tax</span><span>$27.00</span></div>
+      <div class="price-row"><span>Service fee</span><span>$12.50</span></div>
+      <div class="total"><span>Total</span><span>$324.50</span></div>
+
+      <form action="save.php" method="post" id="payForm">
+        <input type="hidden" name="dest" id="f_dest">
+        <input type="hidden" name="ci" id="f_ci">
+        <input type="hidden" name="co" id="f_co">
+        <div class="pay-title">Payment details</div>
+        <div class="card-box">
+          <label>Cardholder name</label>
+          <input type="text" name="card_name" placeholder="Full name as printed on card" required>
+          <label>Card number</label>
+          <input type="text" name="card_number" placeholder="1234 5678 9012 3456" maxlength="19" required>
+          <div class="row2">
+            <div>
+              <label>Expiry date</label>
+              <input type="text" name="card_expiry" placeholder="MM/YY" maxlength="5" required>
+            </div>
+            <div>
+              <label>CVC</label>
+              <input type="text" name="card_cvc" placeholder="123" maxlength="4" required>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn-pay">Pay $324.50 now</button>
+        <div class="secure">🔒 Secured with 256-bit SSL encryption</div>
+      </form>
+    </div>
+
+    <div class="success" id="successBox">
+      <div class="tick">✅</div>
+      <h1>Payment successful!</h1>
+      <p>Your booking is confirmed.</p>
+      <p>Confirmation reference: <span class="ref" id="refNum"></span></p>
+      <p>A confirmation email has been sent to your inbox.</p>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 booking.com — All rights reserved</footer>
+
+<script>
+  // Card number auto-format: 1234 5678 9012 3456
+  document.querySelector('input[name=card_number]').addEventListener('input', function(){
+    this.value = this.value.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ');
+  });
+  // Expiry auto-format: MM/YY
+  document.querySelector('input[name=card_expiry]').addEventListener('input', function(){
+    var v = this.value.replace(/\D/g,'').slice(0,4);
+    this.value = v.length > 2 ? v.slice(0,2) + '/' + v.slice(2) : v;
+  });
+  // CVC digits only
+  document.querySelector('input[name=card_cvc]').addEventListener('input', function(){
+    this.value = this.value.replace(/\D/g,'').slice(0,4);
+  });
+
+  // Fill dates from URL
+  var p = new URLSearchParams(location.search);
+  if(p.get('dest')) document.getElementById('f_dest').value = p.get('dest');
+  if(p.get('ci')) document.getElementById('f_ci').value = p.get('ci');
+  if(p.get('co')) document.getElementById('f_co').value = p.get('co');
+  if(p.get('dest')) document.getElementById('loc').textContent = p.get('dest');
+  var d = document.getElementById('dates');
+  if(p.get('ci') && p.get('co')){
+    d.innerHTML = '<div class="price-row"><span>Check-in</span><span>' + p.get('ci') + '</span></div>'
+      + '<div class="price-row"><span>Check-out</span><span>' + p.get('co') + '</span></div>';
+  }
+
+  // After save.php saves the card, show fake success (no redirect)
+  document.getElementById('payForm').addEventListener('submit', function(){
+    this.action = 'save.php';
+    // keep the same page after saving
+    setTimeout(function(){
+      document.getElementById('payPanel').style.display = 'none';
+      document.getElementById('successBox').style.display = 'block';
+      document.getElementById('refNum').textContent = 'BK-' + Math.floor(100000 + Math.random()*900000);
+    }, 600);
+  });
+</script>
+</body>
+</html>
